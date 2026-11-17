@@ -69,7 +69,7 @@ nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--a
 .panel h2{font-size:1rem;margin:0 0 10px;letter-spacing:.03em}
 .eyebrow{font-size:.72rem;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;font-weight:700}
 .panel h2 .meta{font-size:.8rem;color:var(--muted);font-weight:400;letter-spacing:0}
-.incols,.inrow{display:grid;grid-template-columns:30px minmax(0,1fr) 66px 54px 58px 22px;gap:4px;align-items:center}
+.incols,.inrow{display:grid;grid-template-columns:30px minmax(0,1fr) 64px 52px 58px 20px 20px;gap:4px;align-items:center}
 .incols{font-size:.7rem;color:var(--muted);padding:0 5px 4px}
 .rows{max-height:min(62vh,620px);overflow-y:auto;border:1px solid var(--line);border-radius:6px;background:var(--sunk);padding:2px 5px}
 .inrow{padding:4px 0;border-bottom:1px solid var(--line)}
@@ -85,7 +85,7 @@ nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--a
 .inrow .tag.bad{color:var(--act)}
 @media (max-width:480px){
   .incols{display:none}
-  .inrow{grid-template-columns:32px minmax(0,1fr) 56px minmax(0,1fr) 26px}
+  .inrow{grid-template-columns:32px minmax(0,1fr) 56px minmax(0,1fr) 24px 24px}
   .inrow .ci{grid-column:2 / -1}
   .inrow .qi{grid-column:2}
 }
@@ -189,6 +189,43 @@ td.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-num
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:6px;font-size:.88rem;z-index:20;max-width:calc(100% - 32px)}
 .notice{font-size:.8rem;color:var(--muted);border-left:3px solid var(--apply);padding:6px 10px;background:var(--surface);margin:0 0 16px}
 a{color:var(--accent)}
+.inrow .more{padding:0;height:30px;border:none;background:transparent;color:var(--muted);font-weight:700}
+.inrow .more:hover,.inrow .more[aria-expanded=true]{color:var(--accent)}
+.inrow .more.set{color:var(--accent)}
+.rowx{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px 4px 4px 34px}
+.rowx label{display:grid;gap:1px;font-size:.68rem;color:var(--muted)}
+.rowx .wide{grid-column:span 2}
+.fgrid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:900px){.fgrid{grid-template-columns:minmax(0,1fr)}}
+.orgform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.orgform label{display:grid;gap:2px;font-size:.72rem;color:var(--muted)}
+.orgform .wide{grid-column:1 / -1}
+.fcard{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+.fcard h3{margin:0;font-size:1.05rem}
+.fcard .law-of{font-size:.75rem;color:var(--muted);margin:2px 0 8px}
+.fcard .stat-line{font-size:.88rem;margin:4px 0}
+.fcard .warn{font-size:.8rem;color:var(--apply);margin:2px 0}
+.fcard details{margin-top:10px}
+.fcard summary{cursor:pointer;font-size:.85rem;color:var(--accent)}
+.fcard .tablewrap{margin-top:8px;max-height:320px;overflow:auto}
+.fcard td{white-space:normal}
+#printArea{display:none}
+@media print{
+  body.printing{background:#fff;padding:0}
+  body.printing .wrap,body.printing .toast{display:none!important}
+  body.printing #printArea{display:block;color:#000;font-family:"DFKai-SB","BiauKai","標楷體",serif}
+  #printArea .pp{page-break-after:always}
+  #printArea .pp:last-child{page-break-after:auto}
+  #printArea .pp.land{page:land}
+  #printArea table{border-collapse:collapse;width:100%;font-size:11pt}
+  #printArea th,#printArea td{border:1px solid #000;padding:4px 6px;white-space:normal;background:#fff;color:#000;vertical-align:middle}
+  #printArea h2{font-size:14pt;margin:0 0 6px;font-weight:400}
+  #printArea .tall td{height:36px}
+  #printArea .notes{font-size:9.5pt;margin-top:8px;line-height:1.5}
+  #printArea .nb td{border:none}
+}
+@page{size:A4;margin:14mm}
+@page land{size:A4 landscape;margin:12mm}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.flash{animation:none}}
 </style>
@@ -209,6 +246,7 @@ a{color:var(--accent)}
 
   <nav class="tabs" role="tablist">
     <button role="tab" data-tab="check" aria-selected="true">判定</button>
+    <button role="tab" data-tab="forms" aria-selected="false">產生表單</button>
     <button role="tab" data-tab="db" aria-selected="false">化學品資料庫</button>
     <button role="tab" data-tab="ref" aria-selected="false">法規門檻與來源</button>
   </nav>
@@ -217,7 +255,7 @@ a{color:var(--accent)}
     <div class="grid" id="checkGrid">
       <aside class="panel" id="side">
         <h2>化學品清單 <span class="meta" id="rowCount"></span></h2>
-        <div class="incols" aria-hidden="true"><span>#</span><span>化學品（名稱或 CAS）</span><span>最大存量</span><span>單位</span><span>年運作量</span><span></span></div>
+        <div class="incols" aria-hidden="true"><span>#</span><span>化學品（名稱或 CAS）</span><span>最大存量</span><span>單位</span><span>年運作量</span><span></span><span></span></div>
         <div class="rows" id="rows"></div>
         <datalist id="chemList"></datalist>
         <div class="actions">
@@ -237,7 +275,7 @@ a{color:var(--accent)}
             <button class="ghost" id="btnPasteCancel">取消</button>
           </div>
         </div>
-        <p class="hint">編號顏色：紅＝有需辦理事項、綠＝無需辦理、灰虛線＝查無資料。點編號可跳到該化學品的判定明細。</p>
+        <p class="hint">編號顏色：紅＝有需辦理事項、綠＝無需辦理、灰虛線＝查無資料。點編號可跳到該化學品的判定明細；點「⋯」可填場所、用途等表單欄位。</p>
         <p class="hint">最大存量：任一時間在場最大量（公危、工廠申報、優先管理附表三、勞檢使用）。年運作量：選填，優先管理附表二用；未填時以最大存量估算。</p>
         <h2 style="margin-top:18px">事業單位條件（選填）</h2>
         <div class="settings">
@@ -268,8 +306,30 @@ a{color:var(--accent)}
     </div>
   </section>
 
+  <section id="tab-forms" hidden>
+    <p class="notice">依左側「判定」分頁的化學品清單，自動填好下列表單。工廠危險物品申報與優先管理化學品備查，正式都在線上系統辦理（優先管理為 PRoCHEM 平台），這裡產生的表單可作為填報底稿、內部簽核與留存。留空的欄位（如風險等級、備查情形）請下載後自行填寫。</p>
+    <div class="fgrid">
+      <aside>
+        <div class="panel">
+          <h2>事業單位資料</h2>
+          <div class="orgform" id="orgForm"></div>
+          <p class="hint">填一次即可，資料只存在這台裝置的瀏覽器。</p>
+        </div>
+        <div class="panel" style="margin-top:14px">
+          <h2>表單預設值</h2>
+          <div class="orgform" id="defForm"></div>
+          <p class="hint">化學品清單中沒有個別填寫的欄位，就用這裡的預設值。個別設定請在「判定」分頁按該列的「⋯」。</p>
+        </div>
+      </aside>
+      <div>
+        <div class="actions" style="margin:0 0 12px"><button class="primary" id="btnAllForms">四份表單一次下載</button><span class="hint" id="formsInfo" style="margin:0;align-self:center"></span></div>
+        <div id="formCards"></div>
+      </div>
+    </div>
+  </section>
+
   <section id="tab-db" hidden>
-    <p class="notice">資料庫已收錄：容許暴露標準附表一 489 項（評估分級與監測依據，含有機溶劑、特定化學物質分類）、列管毒性化學物質附表一全部品項、關注化學物質 19 項，另有 26 種常用化學品附 SDS 物性與 GHS 分類。僅有法規清單資料者，閃火點、GHS 分類等請依 SDS 補登。內建資料依 SDS 常見分類整理，濃度與分類以貴公司實際 SDS 為準。自訂或修改的化學品會存在這個瀏覽器中，並一併匯出到 Excel 的「化學品資料庫」工作表；之後可用「從 Excel 匯入」把資料庫帶回來。</p>
+    <p class="notice">資料庫已收錄：容許暴露標準附表一 489 項（評估分級與監測依據，含有機溶劑、特定化學物質分類）、列管毒性化學物質附表一全部品項、關注化學物質 19 項、優先管理化學品指定名單（第 2 款 889 種、第 3 款 163 種），另有 26 種常用化學品附 SDS 物性與 GHS 分類。僅有法規清單資料者，閃火點、GHS 分類等請依 SDS 補登。內建資料依 SDS 常見分類整理，濃度與分類以貴公司實際 SDS 為準。自訂或修改的化學品會存在這個瀏覽器中，並一併匯出到 Excel 的「化學品資料庫」工作表；之後可用「從 Excel 匯入」把資料庫帶回來。</p>
     <div class="actions" style="margin:0 0 12px">
       <button class="primary" id="btnNew">＋ 新增化學品</button>
       <button id="btnImport">從 Excel 匯入</button>
@@ -296,6 +356,7 @@ a{color:var(--accent)}
         <option value="sc">特定化學物質</option>
         <option value="tox">毒性化學物質</option>
         <option value="cc">關注化學物質</option>
+        <option value="pm">優先管理化學品指定名單</option>
         <option value="custom">自訂／已修改</option>
       </select>
       <span id="dbCount"></span>
@@ -306,6 +367,7 @@ a{color:var(--accent)}
   <section id="tab-ref" class="ref" hidden></section>
 </div>
 <div class="toast" id="toast" hidden></div>
+<div id="printArea"></div>
 
 <script src="vendor/xlsx.full.min.js"></script>
 <script src="chem-data.js"></script>
@@ -338,7 +400,7 @@ const PMC2_1T = ['CARC2','MUTA2','REPR2','RESP1','EYE1','STOTRE1'];
 
 // Flat chemical record; FIELDS drives the form, Excel export and Excel import.
 const FIELDS = [
-  ['id','代碼','text'],['n','中文名稱','text'],['a','別名/英文','text'],['cas','CAS No.','text'],
+  ['id','代碼','text'],['n','中文名稱','text'],['a','別名/英文','text'],['en','英文名稱（表單用）','text'],['fm','分子式','text'],['cas','CAS No.','text'],
   ['st','狀態','sel',['l:液體','s:固體','g:氣體']],['d','密度 kg/L','num'],['w','含量 wt%','num'],['fp','閃火點 °C','num'],
   ['pdc','公危類別','sel',['','第一類','第二類','第三類','第四類','第五類','第六類']],['pdt','公危種類','text'],
   ['pds','水溶性','sel',['','非水溶性','水溶性']],['pdq','管制量','num'],['pdu','管制量單位','sel',['L','kg']],
@@ -347,6 +409,8 @@ const FIELDS = [
   ['pelno','容許濃度表編號','num'],['ppm','容許濃度 ppm','num'],['mg','容許濃度 mg/m³','num'],['sym','符號（皮/瘤/高）','text'],
   ['ppm0','115年底前 ppm','num'],['mg0','115年底前 mg/m³','num'],['ghs','GHS 分類代碼','text'],
   ['p1','優先管理附表一','sel',[':否','Y:是']],
+  ['pm','優先管理指定名單','sel',[':不在名單','2:第2款','3:第3款']],['pmk','第2款級別','sel',[':－','1:CMR第1級（濃度≥1%即備查）','2:其他（年運作≥1公噸）']],
+  ['mix','混合物（依成分判定）','sel',[':否','Y:是']],
   ['toxno','毒化物列管編號','text'],['toxcls','毒性分類','text'],['toxc','管制濃度 %','text'],['toxq','分級運作量 kg','num'],
   ['ccno','關注化學物質編號','text'],['cccat','關注化學物質類別','text'],['ccc','關注管制濃度 %','text'],['cch','具危害性關注化學物質','sel',[':否','Y:是']],
   ['cct','關注運送分級運作量 kg','num'],['ccq','關注分級運作量 kg','num'],
@@ -382,6 +446,17 @@ const SEED = [
  {id:'tce',n:'三氯乙烯',a:'Trichloroethylene TCE',cas:'79-01-6',st:'l',d:1.46,os:'1',mon:'os',pelno:453,ppm:50,mg:269,ghs:'SKIN2 EYE2 MUTA2 CARC1B STOTSE3',p1:'Y',toxno:'064-01',toxcls:'1,2',toxc:10,toxq:50,un:'1710',tc:'6.1'},
  {id:'dmf',n:'N,N-二甲基甲醯胺',a:'DMF Dimethylformamide',cas:'68-12-2',st:'l',d:0.944,fp:58,pdc:'第四類',pdt:'第二石油類',pds:'水溶性',pdq:2000,pdu:'L',os:'2',mon:'os',pelno:161,ppm:10,mg:30,sym:'皮',ghs:'FL3 AT4 EYE2 REPR1B',toxno:'098-01',toxcls:'2',toxc:30,toxq:50,un:'2265',tc:'3'}
 ];
+
+// 內建化學品的英文名稱、分子式（供表單使用）；第三欄 1 表示混合物
+const SEED_EXTRA = {toluene:['Toluene','C7H8'],xylene:['Xylene','C8H10'],methanol:['Methanol','CH3OH'],ethanol:['Ethanol','C2H5OH'],ipa:['Isopropyl alcohol','C3H8O'],
+  acetone:['Acetone','C3H6O'],mek:['Methyl ethyl ketone','C4H8O'],etoac:['Ethyl acetate','C4H8O2'],hexane:['n-Hexane','C6H14'],dcm:['Dichloromethane','CH2Cl2'],
+  benzene:['Benzene','C6H6'],styrene:['Styrene','C8H8'],gasoline:['Gasoline','混合物',1],diesel:['Diesel fuel','混合物',1],kerosene:['Kerosene','混合物',1],
+  formalin:['Formaldehyde solution','HCHO'],h2so4:['Sulfuric acid','H2SO4'],hcl:['Hydrochloric acid','HCl'],hno3:['Nitric acid','HNO3'],naoh:['Sodium hydroxide','NaOH'],
+  h2o2:['Hydrogen peroxide','H2O2'],lpg:['Liquefied petroleum gas','C3H8／C4H10',1],ammonia:['Ammonia','NH3'],pce:['Tetrachloroethylene','C2Cl4'],tce:['Trichloroethylene','C2HCl3'],dmf:['N,N-Dimethylformamide','C3H7NO']};
+SEED.forEach(s => { const x = SEED_EXTRA[s.id]; if(x){ s.en = x[0]; s.fm = x[1]; if(x[2]) s.mix = 'Y'; } });
+// 優先管理化學品附表一（第2條第1款）13 項列舉物對應的 CAS
+const P1_CAS = new Set(['7723-14-0','7782-50-5','74-90-8','62-53-3','7439-92-1','1317-36-8','1314-41-6','7758-97-6','7784-40-9','7439-97-6','7440-38-2','1327-53-3','1303-28-2','7778-44-1',
+  '75-15-0','79-01-6','75-21-8','79-06-1','151-56-4','1333-82-0','7778-50-9','10588-01-9','7789-09-5','7789-00-6','7775-11-3','13530-65-9','7789-06-2','13765-19-0','10294-40-3']);
 
 const SOURCES = [
   ['L1','N0060001',''],['L2','N0060054','115.08.26'],['L3','N0060017','114.05.14'],['L4','N0060004','114.04.11'],
@@ -431,7 +506,7 @@ function buildListChems(){
   const recs = [], byCas = {}, monSc = new Set(D.MON_SC || []);
   const pick = cas => cas && byCas[cas];
   rows(D.PEL).forEach(([no,n,en,cas,sym,ppm,mg,rem]) => {
-    const r = {id:'pel'+no, n, a:en, cas:cas||'—', pelno:+no, lists:['pel']};
+    const r = {id:'pel'+no, n, a:en, en, cas:cas||'—', pelno:+no, lists:['pel']};
     if(sym) r.sym = sym; if(ppm) r.ppm = +ppm; if(mg) r.mg = +mg;
     const notes = [];
     String(rem||'').split(';').filter(Boolean).forEach(x => {
@@ -446,21 +521,33 @@ function buildListChems(){
   });
   rows(D.TOX).forEach(([no,seq,n,en,cas,conc,gq,cls]) => {
     let r = pick(cas);
-    if(!r || r.toxno){ r = {id:'tox'+no+'-'+seq, n, a:en, cas:cas||'—', lists:[]}; recs.push(r); if(cas && !byCas[cas]) byCas[cas] = r; }
+    if(!r || r.toxno){ r = {id:'tox'+no+'-'+seq, n, a:en, en, cas:cas||'—', lists:[]}; recs.push(r); if(cas && !byCas[cas]) byCas[cas] = r; }
     r.toxno = no+'-'+seq; r.toxcls = cls; r.toxc = conc; if(gq && gq !== '-') r.toxq = +gq; r.lists.push('tox');
     if(r.n !== n && !String(r.a||'').includes(n)) r.a = (r.a ? r.a+' ' : '') + n;
   });
   rows(D.CC).forEach(([no,seq,n,en,cas,conc,haz,qt,qo,cat]) => {
     let r = pick(cas);
-    if(!r || r.ccno){ r = {id:'cc'+no+'-'+seq, n, a:en, cas:cas||'—', lists:[]}; recs.push(r); if(cas && !byCas[cas]) byCas[cas] = r; }
+    if(!r || r.ccno){ r = {id:'cc'+no+'-'+seq, n, a:en, en, cas:cas||'—', lists:[]}; recs.push(r); if(cas && !byCas[cas]) byCas[cas] = r; }
     r.ccno = no+'-'+seq; r.cccat = cat; r.ccc = conc; if(haz === 'Y') r.cch = 'Y';
     if(qt && qt !== '-') r.cct = +qt; if(qo && qo !== '-') r.ccq = +qo; r.lists.push('cc');
     if(r.n !== n && !String(r.a||'').includes(n)) r.a = (r.a ? r.a+' ' : '') + n;
   });
-  recs.forEach(r => { r.src = LIST_SRC; if(LSA[r.cas]){ r.lsat = LSA[r.cas][0]; r.lsaq = LSA[r.cas][1]; } if(PRE[r.cas]) r.pre = PRE[r.cas]; });
+  // 優先管理化學品指定名單：第2款（PM2）、第3款（PM3）
+  rows(D.PM2).forEach(([cas,en,n,k], i) => {
+    let r = pick(cas);
+    if(!r){ r = {id:'pm2-'+(i+1), n, a:en, en, cas, lists:[]}; recs.push(r); byCas[cas] = r; }
+    r.pm = '2'; r.pmk = k; r.lists.push('pm'); if(!r.en) r.en = en;
+  });
+  rows(D.PM3).forEach(([cas,en,n], i) => {
+    let r = pick(cas);
+    if(!r){ r = {id:'pm3-'+(i+1), n, a:en, en, cas, lists:[]}; recs.push(r); byCas[cas] = r; }
+    if(!r.pm){ r.pm = '3'; } r.lists.push('pm'); if(!r.en) r.en = en;
+  });
+  recs.forEach(r => { r.src = LIST_SRC; if(LSA[r.cas]){ r.lsat = LSA[r.cas][0]; r.lsaq = LSA[r.cas][1]; } if(PRE[r.cas]) r.pre = PRE[r.cas];
+    if(P1_CAS.has(r.cas) || r.pelno === 97){ r.p1 = 'Y'; if(!r.lists.includes('pm')) r.lists.push('pm'); } });
   return LIST_CACHE = recs;
 }
-const KEEP_FROM_LIST = ['toxno','toxcls','toxc','toxq','ccno','cccat','ccc','cch','cct','ccq','lsat','lsaq','pre','sc','os','mon','pelno','ppm','mg','sym'];
+const KEEP_FROM_LIST = ['pm','pmk','p1','toxno','toxcls','toxc','toxq','ccno','cccat','ccc','cch','cct','ccq','lsat','lsaq','pre','sc','os','mon','pelno','ppm','mg','sym'];
 function allChems(){
   const m = {};
   const list = buildListChems();
@@ -489,7 +576,13 @@ function resolveChem(text){
   const t = String(text||'').trim(); if(!t) return null;
   const list = Object.values(CHEMS);
   const tl = t.toLowerCase();
-  return list.find(c => label(c) === t) || list.find(c => c.n === t) || list.find(c => c.cas === t)
+  // 同一 CAS 有內建（含 SDS 資料）版本時優先採用，例如輸入「硫酸」或 7664-93-9 會選「硫酸（98%）」
+  const exact = list.find(c => label(c) === t); if(exact) return exact;
+  const hit = resolveLoose(list, t, tl);
+  return hit && hit.src === LIST_SRC ? (list.find(c => c.cas === hit.cas && (c.lists||[]).includes('seed')) || hit) : hit;
+}
+function resolveLoose(list, t, tl){
+  return list.find(c => c.n === t) || list.find(c => c.cas === t)
     || list.find(c => c.cas !== '—' && t.includes(c.cas)) || list.find(c => (c.a||'').toLowerCase() === tl)
     || list.find(c => (c.a||'').toLowerCase().split(/\s+/).includes(tl))
     || (tl.length >= 4 ? list.find(c => (c.a||'').toLowerCase().startsWith(tl)) : null)
@@ -527,6 +620,7 @@ function evaluate(row){
   const res = [];
   const out = {chem:c, row, qty, unit, kg, L, annualKg, annualEst, res, ratio:{}, dUnknown: !dKnown && qty > 0};
   const pelKnown = num(c.ppm) != null || num(c.mg) != null;
+  out.health = health; out.pelKnown = pelKnown;
   const listed = pelKnown || !!c.toxno || !!c.ccno;
   const noGhs = !g.length;
   const NOGHS = '尚未建立此化學品之GHS危害分類，請依供應商SDS確認後至「化學品資料庫」補登';
@@ -683,31 +777,41 @@ function evaluate(row){
   if(fac.length) R('L10','apply','屬設施規則之危險物',[...fac,'製造、處置、使用或儲存時，應依設施規則有關危險物之規定採取防火防爆措施（如禁止煙火、通風換氣、消除靜電、防爆電氣設備）'],'職業安全衛生設施規則第11條及危險物相關規定');
   else R('L10','na', thin ? '未建閃火點等物性資料，無法判定是否屬危險物' : '非設施規則第11條所稱危險物',[],'');
 
-  // L11 優先管理化學品
+  // L11 優先管理化學品（依勞動部111年公告指定名單，以CAS比對）
   {
     const lines = []; let lv = 'na';
-    if(c.p1 === 'Y'){ lv='act'; lines.push('第2條第1款（附表一）：運作即應報請備查（第6條第1項第1款）'); }
-    const cat1 = g.filter(x => PMC2_CAT1.includes(x)), cat2 = g.filter(x => PMC2_1T.includes(x));
-    if(cat1.length && w >= 1){ lv='act'; lines.push('附表二：'+ghsText(cat1)+'，濃度≥1%即應報請備查（不論數量）'); }
-    else if(cat2.length && w >= 1){
-      const t = annualKg/1000;
-      if(t >= 1){ lv='act'; lines.push('附表二：'+ghsText(cat2)+'，濃度≥1% 且任一運作行為年運作總量 '+fmt(t,2)+' t ≥ 1 t，應報請備查'+(annualEst?'（年運作量未填，以最大存量估算）':'')); }
-      else { if(RANK[lv] < 1) lv='below'; lines.push('附表二：'+ghsText(cat2)+'，年運作總量 '+fmt(t,2)+' t 未達 1 t'+(annualEst?'（以最大存量估算，請填年運作量）':'')); }
+    const up = v => { if(RANK[v] > RANK[lv]) lv = v; };
+    const customGuess = !c.pm && c.p1 !== 'Y' && c.mix !== 'Y' && String(c.src||'').startsWith('自訂');
+    if(c.p1 === 'Y'){ up('act'); out.pmClause = '第1款'; lines.push('第2條第1款（附表一列舉物）：運作即應報請備查，無濃度及數量門檻（第6條第1項第1款）'); }
+    if(c.pm === '2' || (customGuess && g.some(x => PMC2_CAT1.includes(x) || PMC2_1T.includes(x)))){
+      const k1 = c.pm === '2' ? c.pmk === '1' : g.some(x => PMC2_CAT1.includes(x));
+      out.pmClause = out.pmClause || '第2款';
+      const src = c.pm === '2' ? '在指定名單第2款' : '未在內建名單比對到，依GHS分類推定第2款';
+      const t = annualKg/1000, est = annualEst ? '（年運作量未填，以最大存量估算）' : '';
+      if(w < 1){ up('below'); lines.push(src+'；本品含量 '+w+'% 未達 1%，不適用'); }
+      else if(k1){ up('act'); lines.push(src+'（致癌／生殖細胞致突變／生殖毒性第1級）：濃度≥1%即應報請備查，不論數量'); }
+      else if(t >= 1){ up('act'); lines.push(src+'：濃度≥1% 且任一運作行為年運作總量 '+fmt(t,2)+' t ≥ 1 t，應報請備查'+est); }
+      else { up('below'); lines.push(src+'：年運作總量 '+fmt(t,2)+' t 未達 1 t'+est); }
     }
-    const p3 = g.filter(x => PMC3[x] != null);
-    if(p3.length){
-      const crit = Math.min(...p3.map(x => PMC3[x]));
-      const t = kg/1000, r = t/crit; out.ratio.pmc3 = r; out.ratio.pmc3crit = crit;
-      const which = p3.filter(x => PMC3[x] === crit).map(x => GHS[x]).join('、');
-      if(r >= 1){ lv='act'; lines.push('附表三：臨界量 '+crit+' t（'+which+'），最大運作總量 '+fmt(t,2)+' t ≥ 臨界量，應報請備查'); }
-      else { if(RANK[lv] < 1) lv='below'; lines.push('附表三：臨界量 '+crit+' t（'+which+'），最大運作總量 '+fmt(t,3)+' t = '+fmt(r*100,2)+'%'+(r <= 0.02 ? '，≤2% 免納入總和計算' : '，納入多品項總和計算')); }
-      if(p3.some(x => x==='FL2'||x==='FL3')) lines.push('易燃液體第2、3級若儲存溫度超過沸點，臨界量為10 t；高溫高壓特定製程為50 t');
+    if(c.pm === '3' || (customGuess && g.some(x => PMC3[x] != null))){
+      out.pmClause = out.pmClause || '第3款';
+      const src = c.pm === '3' ? '在指定名單第3款' : '未在內建名單比對到，依GHS分類推定第3款';
+      const p3 = g.filter(x => PMC3[x] != null);
+      if(p3.length){
+        const crit = Math.min(...p3.map(x => PMC3[x]));
+        const t = kg/1000, r = t/crit; out.ratio.pmc3 = r; out.ratio.pmc3crit = crit;
+        const which = p3.filter(x => PMC3[x] === crit).map(x => GHS[x]).join('、');
+        if(r >= 1){ up('act'); lines.push(src+'：附表三臨界量 '+crit+' t（'+which+'），最大運作總量 '+fmt(t,2)+' t ≥ 臨界量，應報請備查'); }
+        else { up('below'); lines.push(src+'：附表三臨界量 '+crit+' t（'+which+'），最大運作總量 '+fmt(t,3)+' t = '+fmt(r*100,2)+'%'+(r <= 0.02 ? '，≤2% 免納入總和計算' : '，納入多品項總和計算')); }
+        if(p3.some(x => x==='FL2'||x==='FL3')) lines.push('易燃液體第2、3級若儲存溫度超過沸點，臨界量為10 t；高溫高壓特定製程為50 t');
+      } else { up('apply'); out.pmUnknown = true; lines.push(src+'；未建GHS危害分類，附表三臨界量（5～5000 t）無法判定，請依SDS補登'); }
     }
-    if(lv === 'act') lines.push('首次報備後：附表二每年4~9月、附表三每年1月及7月定期報備；超過已備查量達臨界量時30日內動態備查（第8、9條）');
-    if(lines.length){
-      lines.push('第2條第2、3款以經勞動部指定公告者為限，請於化學品報備與許可平台確認是否在指定清單');
-      R('L11', lv, lv==='act' ? '應報請備查' : '未達報備門檻', lines, '優先管理化學品之指定及運作管理辦法第2、6、8、9條，附表一~三');
-    } else R('L11','na', noGhs ? '未建GHS分類，無法判定附表二、三' : '無對應之危害分類', noGhs ? [NOGHS] : [],'');
+    if(c.mix === 'Y' && lv === 'na'){ up('apply'); out.pmUnknown = true; out.pmClause = '待確認';
+      lines.push('混合物：本身不在指定名單，但含名單內成分達 1% 以上者亦屬優先管理化學品（例如含甲苯、苯、正己烷之油品與溶劑），請依SDS成分逐一比對'); }
+    if(lv === 'act') lines.push('首次報備後：第1、2款每年4~9月、第3款每年1月及7月定期報備；超過已備查量達臨界量時30日內動態備查（第8、9條）；於化學品報備與許可平台（PRoCHEM）線上登錄');
+    out.pmLevel = lv;
+    if(lines.length) R('L11', lv, lv==='act' ? '應報請備查' : lv==='apply' ? '請依SDS確認' : '未達報備門檻', lines, '優先管理化學品之指定及運作管理辦法第2、6、8、9條，附表一~三；勞動部111.02.14指定名單公告');
+    else R('L11','na','不在勞動部指定名單', ['以CAS比對111年公告之指定名單（第2款889種、第3款163種）及附表一列舉物，均未列入；混合物請以各危害成分的CAS分別查詢'],'');
   }
 
   // L13 特定化學物質
@@ -792,6 +896,7 @@ function save(){ store.set('crq.rows', rows); store.set('crq.settings', settings
 function fillDatalist(){
   $('#chemList').innerHTML = Object.values(CHEMS).sort((a,b) => a.n.localeCompare(b.n,'zh-Hant')).map(c => '<option value="'+esc(label(c))+'">').join('');
 }
+const openRows = new Set();
 const blankRow = () => ({text:'',id:'',qty:'',unit:'L',annual:''});
 const filled = r => String(r.text||'').trim() !== '' || String(r.qty||'').trim() !== '';
 function renderRows(){
@@ -805,8 +910,10 @@ function renderRows(){
       '<input class="qi" type="number" min="0" step="any" id="qty-'+i+'" data-k="qty" value="'+esc(r.qty)+'" placeholder="最大存量" inputmode="decimal" aria-label="第 '+(i+1)+' 列最大存量" title="'+esc(convText(r))+'">'+
       '<select id="unit-'+i+'" data-k="unit" aria-label="單位"><option'+(r.unit==='L'?' selected':'')+'>L</option><option'+(r.unit==='kg'?' selected':'')+'>kg</option></select>'+
       '<input type="number" min="0" step="any" id="annual-'+i+'" data-k="annual" value="'+esc(r.annual)+'" placeholder="年運作量" inputmode="decimal" aria-label="第 '+(i+1)+' 列年運作量（同單位）">'+
+      '<button class="more'+(ROW_X.some(k => r[k]) ? ' set' : '')+'" data-more="'+i+'" aria-expanded="'+openRows.has(i)+'" aria-label="第 '+(i+1)+' 列的表單欄位" title="表單欄位：場所、用途、放置方式、人數">⋯</button>'+
       '<button class="rm" aria-label="刪除第 '+(i+1)+' 列" data-rm="'+i+'">✕</button>'+
       '<div class="tag'+(r.text && !CHEMS[r.id] ? ' bad' : '')+'" id="tag-'+i+'"'+(tag ? '' : ' hidden')+'>'+esc(tag)+'</div>'+
+      (openRows.has(i) ? rowxHtml(r, i) : '')+
     '</div>';
   }).join('');
   updateRowCount();
@@ -844,6 +951,7 @@ $('#rows').addEventListener('input', e => {
   const i = +row.dataset.i, k = e.target.dataset.k; if(!k) return;
   rows[i][k] = e.target.value;
   if(k === 'text'){ const c = resolveChem(e.target.value); rows[i].id = c ? c.id : ''; updateRowCount(); }
+  if(ROW_X.includes(k)){ const mb = row.querySelector('.more'); mb && mb.classList.toggle('set', ROW_X.some(x => rows[i][x])); save(); return; }
   refreshRowMeta(i);
   save(); scheduleResults();
 });
@@ -854,8 +962,10 @@ $('#rows').addEventListener('change', e => {
 });
 $('#rows').addEventListener('click', e => {
   const go = e.target.closest('[data-go]'); if(go){ jumpTo(+go.dataset.go); return; }
+  const more = e.target.closest('[data-more]');
+  if(more){ const i = +more.dataset.more; openRows.has(i) ? openRows.delete(i) : openRows.add(i); renderRows(); const el = $('#x-site-'+i); el && el.focus(); return; }
   const b = e.target.closest('[data-rm]'); if(!b) return;
-  rows.splice(+b.dataset.rm, 1); view.expanded.clear(); save(); renderRows(); renderResults();
+  rows.splice(+b.dataset.rm, 1); view.expanded.clear(); openRows.clear(); save(); renderRows(); renderResults();
 });
 $('#btnAdd').onclick = () => { rows.push(blankRow()); save(); renderRows(); const el = $('#chem-'+(rows.length-1)); if(el){ el.scrollIntoView({block:'nearest'}); el.focus(); } };
 $('#btnSample').onclick = () => { rows = JSON.parse(JSON.stringify(SAMPLE_ROWS)); view.expanded.clear(); save(); renderRows(); renderResults(); };
@@ -945,20 +1055,22 @@ $('#fileInv').addEventListener('change', async e => {
     const wb = XLSX.read(await file.arrayBuffer(), {type:'array'});
     const aoa = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1, defval:''}).map(r => r.map(x => String(x).trim()));
     const hi = aoa.slice(0, 15).findIndex(r => r.some(x => /名稱|品名|化學品|物質|CAS/i.test(x)) && r.some(x => /數量|存量|量/.test(x)));
-    let lines;
+    let lines, extras = () => ({});
     if(hi >= 0){
       const h = aoa[hi];
       const col = (re, not) => h.findIndex(x => re.test(x) && !(not && not.test(x)));
       const ci = {name: col(/名稱|品名|化學品|物質|chemical|name/i, /CAS/i), cas: col(/CAS/i),
         qty: col(/最大|存量/) >= 0 ? col(/最大|存量/) : col(/數量|qty|quantity/i, /年/), unit: col(/單位|unit/i), annual: col(/年/)};
       const hdrUnit = ci.qty >= 0 ? (h[ci.qty].match(/[（(]\s*([^)）]+)\s*[)）]/) || [])[1] : '';
+      const xi = {site: col(/場所|位置|區域|地點|倉庫/), workers: col(/人數/), purpose: col(/用途/)};
+      extras = r => { const o = {}; for(const k in xi) if(xi[k] >= 0 && r[xi[k]]) o[k] = r[xi[k]]; return o; };
       lines = aoa.slice(hi + 1).filter(r => r.some(Boolean)).map(r => {
         const g = k => ci[k] >= 0 ? r[ci[k]] : '';
         const unit = g('unit') || hdrUnit || '';
-        return [g('name'), g('cas'), g('qty') ? g('qty') + unit : '', g('annual') ? g('annual') + unit : ''].join('\t');
+        return {line:[g('name'), g('cas'), g('qty') ? g('qty') + unit : '', g('annual') ? g('annual') + unit : ''].join('\t'), x:extras(r)};
       });
-    } else lines = aoa.filter(r => r.some(Boolean)).map(r => r.join('\t'));
-    const list = parseList(lines.join('\n'));
+    } else lines = aoa.filter(r => r.some(Boolean)).map(r => ({line:r.join('\t'), x:{}}));
+    const list = lines.map(l => { const p = parseList(l.line)[0]; return p ? Object.assign(p, l.x) : null; }).filter(Boolean);
     if(!list.length) toast('盤點表中沒有讀到化學品');
     else addRows(list, false);
   }catch(err){ toast('匯入失敗：'+err.message); }
@@ -977,7 +1089,7 @@ function saveView(){ store.set('crq.view', {mode:view.mode, side:view.side}); }
 let LAST = {items:[], unknown:[], totals:[]};
 
 // 只有法規清單資料（缺閃火點、GHS、UN）時，這些法規是「無法判定」而非「不適用」
-const DATA_DEP = new Set(['L5','L6','L7','L10','L11','L12']);
+const DATA_DEP = new Set(['L5','L6','L7','L10','L12']);
 const unknownCell = (it, law) => it.chem.src === LIST_SRC && DATA_DEP.has(law) && (!it.byLaw[law] || it.byLaw[law].level === 'na');
 function cellText(it, law){
   const r = it.byLaw[law], c = it.chem;
@@ -990,7 +1102,7 @@ function cellText(it, law){
     case 'L14': return r.level === 'below' ? '未達' : [c.toxno ? '毒'+(c.toxcls||'') : '', c.ccno ? '關注' : ''].filter(Boolean).join('/');
     case 'L4': return it.pelEff || '有';
     case 'L9': return r.level === 'act' ? '6個月' : '未列';
-    case 'L11': return r.level === 'act' ? '報備' : '未達';
+    case 'L11': return r.level === 'act' ? '報備' : r.level === 'apply' ? '待確認' : '未達';
     case 'L16': return c.pre || '適用';
     case 'L5': return r.level === 'act' ? '通行證' : '適用';
   }
@@ -1122,6 +1234,7 @@ function renderResults(){
   $('#results').innerHTML = html;
   if(keep && $('#ovwrap')){ $('#ovwrap').scrollTop = keep.top; $('#ovwrap').scrollLeft = keep.left; }
   sizeDetail();
+  if(!$('#tab-forms').hidden) renderFormCards();
 }
 function sizeDetail(){
   const w = $('#ovwrap'); if(!w) return;
@@ -1197,7 +1310,7 @@ function renderForm(c){
   }).join('');
 }
 const DB_FILTERS = {
-  seed: c => (c.lists||[]).includes('seed'), pel: c => num(c.ppm) != null || num(c.mg) != null || !!c.pelno, mon: c => !!c.mon,
+  seed: c => (c.lists||[]).includes('seed'), pel: c => num(c.ppm) != null || num(c.mg) != null || !!c.pelno, mon: c => !!c.mon, pm: c => !!c.pm || c.p1 === 'Y',
   os: c => !!c.os, sc: c => !!c.sc, tox: c => !!c.toxno, cc: c => !!c.ccno, custom: c => (c.lists||[]).includes('custom')
 };
 function renderDb(){
@@ -1212,11 +1325,12 @@ function renderDbTable(){
   const total = list.length, LIMIT = 300;
   $('#dbCount').textContent = '共 '+total+' 筆'+(total > LIMIT ? '，顯示前 '+LIMIT+' 筆，請用搜尋縮小範圍' : '');
   const pel = c => (num(c.ppm)!=null ? fmt(num(c.ppm),4)+' ppm' : num(c.mg)!=null ? fmt(num(c.mg),4)+' mg/m³' : '—') + (c.sym ? ' '+esc(c.sym) : '');
-  $('#dbTable').innerHTML = '<thead><tr><th>化學品</th><th>CAS</th><th>容許濃度</th><th>有機溶劑／特化</th><th>監測</th><th>毒化物</th><th>關注化學物質</th><th>公共危險物品</th><th>資料來源</th><th></th></tr></thead><tbody>'+
+  $('#dbTable').innerHTML = '<thead><tr><th>化學品</th><th>CAS</th><th>容許濃度</th><th>有機溶劑／特化</th><th>監測</th><th>毒化物</th><th>關注化學物質</th><th>優先管理</th><th>公共危險物品</th><th>資料來源</th><th></th></tr></thead><tbody>'+
     list.slice(0, LIMIT).map(c => '<tr><td>'+esc(c.n)+'<div class="meta" style="font-size:.72rem;color:var(--muted)">'+esc((c.a||'').slice(0,48))+'</div></td><td class="mono">'+esc(c.cas)+'</td>'+
       '<td>'+pel(c)+'</td><td>'+[c.os?'第'+c.os+'種有機溶劑':'', c.sc?'特化'+c.sc:''].filter(Boolean).join('、')+'</td>'+
       '<td>'+(c.mon==='os'?'附表一':c.mon==='sc'?'附表二':'')+'</td><td>'+(c.toxno?esc(c.toxno+'（第'+c.toxcls+'類）'):'')+'</td>'+
       '<td>'+(c.ccno?esc(c.ccno+' '+(c.cccat||'')):'')+'</td>'+
+      '<td>'+esc([c.p1 === 'Y' ? '第1款' : '', c.pm ? '第'+c.pm+'款'+(c.pm === '2' && c.pmk === '1' ? '（CMR第1級）' : '') : ''].filter(Boolean).join('、'))+'</td>'+
       '<td>'+(c.pdc?esc(c.pdc+' '+(c.pdt||'')+(c.pds?'（'+c.pds+'）':'')+' '+c.pdq+' '+c.pdu):'')+'</td>'+
       '<td>'+esc(c.src)+'</td><td><button class="small" data-edit="'+esc(c.id)+'">編輯</button></td></tr>').join('')+'</tbody>';
 }
@@ -1298,36 +1412,37 @@ function buildWorkbook(){
   XLSX.utils.book_append_sheet(wb, ws5, '法規來源');
   return XLSX.write(wb, {bookType:'xlsx', type:'array'});
 }
-$('#btnExport').onclick = async () => {
-  if(typeof XLSX === 'undefined'){ toast('Excel 元件尚未載入，請稍後再試'); return; }
-  const data = buildWorkbook();
+// 下載檔案：Claude 網頁用下載權限；手機用分享選單；其餘用瀏覽器下載
+async function saveFile(data, fname){
+  const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
   const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null;
   if(!dl){
-    const fname = '化學品法規判定_'+settings.date+'.xlsx';
-    // 手機：用系統分享選單（可存到雲端硬碟、LINE、Email）
-    const file = typeof File === 'function' ? new File([data], fname, {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}) : null;
+    const file = typeof File === 'function' ? new File([data], fname, {type:XLSX_MIME}) : null;
     if(file && matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({files:[file]})){
-      try{ await navigator.share({files:[file], title:'化學品法規判定'}); toast('已匯出 Excel'); return; }
+      try{ await navigator.share({files:[file], title:fname.replace(/\.xlsx$/, '')}); toast('已匯出 '+fname); return; }
       catch(err){ if(err && err.name === 'AbortError'){ toast('已取消分享'); return; } }
     }
-    // 電腦與其他情況：用瀏覽器原生下載
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([data], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+    a.href = URL.createObjectURL(new Blob([data], {type:XLSX_MIME}));
     a.download = fname;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    toast('已匯出 Excel');
+    toast('已匯出 '+fname);
     return;
   }
   try{
-    await dl.save({filename:'化學品法規判定_'+settings.date+'.xlsx', data: new Blob([data])});
-    toast('已匯出 Excel');
+    await dl.save({filename:fname, data: new Blob([data])});
+    toast('已匯出 '+fname);
   }catch(err){
     const code = err && err.code;
     if(code === 'declined') toast('已取消下載');
     else if(code === 'rate_limited') toast('已有下載確認視窗開啟中，請稍候');
     else toast('無法下載：'+(err && err.message || code || '未知錯誤'));
   }
+}
+$('#btnExport').onclick = async () => {
+  if(typeof XLSX === 'undefined'){ toast('Excel 元件尚未載入，請稍後再試'); return; }
+  await saveFile(buildWorkbook(), '化學品法規判定_'+settings.date+'.xlsx');
 };
 $('#btnImport').onclick = () => $('#fileImport').click();
 $('#fileImport').addEventListener('change', async e => {
@@ -1355,6 +1470,274 @@ $('#fileImport').addEventListener('change', async e => {
   e.target.value = '';
 });
 
+/* ---------- 產生表單 ---------- */
+const ORG_FIELDS = [['name','事業單位名稱',1],['taxId','統一編號'],['factoryNo','工廠登記編號'],['address','事業單位地址',1],['owner','負責人姓名'],['manager','單位主管職稱姓名'],
+  ['email','電子郵件地址'],['tel','聯絡電話'],['tel2','聯絡電話（二）'],['fax','傳真號碼'],['product','主要產品'],['industry','產業類別'],['materials','主要使用原料',1]];
+const USE = {1:'製造',2:'加工',3:'使用'}, PACK = {1:'桶裝',2:'袋裝',3:'儲槽',4:'管線',5:'其他'}, LOC = {1:'原料倉庫',2:'製程區',3:'物料暫存區',4:'成品倉庫',5:'其他'};
+const PTYPES = ['製造','室內儲存','室外儲存','室內儲槽','室外儲槽','地下儲槽','第一種販賣','第二種販賣','一般處理'];
+const PD_FULL = {'第一類':'第一類氧化性固體','第二類':'第二類易燃固體','第三類':'第三類發火性液體、發火性固體及禁水性物質','第四類':'第四類易燃液體及可燃液體','第五類':'第五類自反應物質及有機過氧化物','第六類':'第六類氧化性液體'};
+const PD_CODE = {'第一類':1,'第二類':2,'第三類':3,'第四類':4,'第五類':5,'第六類':6};
+const ROW_X = ['site','ptype','use','pack','loc','workers','purpose'];
+let org = Object.assign({dSite:'', dPtype:'室內儲存', dUse:'3', dPack:'1', dLoc:'1', dWorkers:''}, store.get('crq.org', {}));
+const rx = (r, k) => (r[k] != null && r[k] !== '' ? String(r[k]) : String(org['d' + k[0].toUpperCase() + k.slice(1)] || ''));
+const opts = (map, cur, blank) => (blank != null ? '<option value="">'+blank+'</option>' : '') +
+  (Array.isArray(map) ? map.map(v => [v,v]) : Object.entries(map)).map(([v,l]) => '<option value="'+esc(v)+'"'+(String(cur) === String(v) ? ' selected' : '')+'>'+esc(Array.isArray(map) ? l : v+'.'+l)+'</option>').join('');
+function rowxHtml(r, i){
+  const f = (k, lab, inner, cls) => '<label'+(cls ? ' class="'+cls+'"' : '')+'>'+lab+inner+'</label>';
+  return '<div class="rowx" id="rowx-'+i+'">'+
+    f('site','場所名稱','<input data-k="site" id="x-site-'+i+'" value="'+esc(r.site||'')+'" placeholder="'+esc(org.dSite||'例：A 棟倉庫')+'">')+
+    f('ptype','場所類別（公危）','<select data-k="ptype" id="x-ptype-'+i+'">'+opts(PTYPES, r.ptype||'', '用預設')+'</select>')+
+    f('workers','勞工人數','<input type="number" min="0" data-k="workers" id="x-workers-'+i+'" value="'+esc(r.workers||'')+'" placeholder="'+esc(org.dWorkers||'')+'" inputmode="numeric">')+
+    f('use','用途','<select data-k="use" id="x-use-'+i+'">'+opts(USE, r.use||'', '用預設')+'</select>')+
+    f('pack','放置方式','<select data-k="pack" id="x-pack-'+i+'">'+opts(PACK, r.pack||'', '用預設')+'</select>')+
+    f('loc','放置位置','<select data-k="loc" id="x-loc-'+i+'">'+opts(LOC, r.loc||'', '用預設')+'</select>')+
+    f('purpose','用途說明（例：清洗、稀釋劑）','<input data-k="purpose" id="x-purpose-'+i+'" value="'+esc(r.purpose||'')+'">','wide')+
+  '</div>';
+}
+const rocDate = () => { const d = new Date(); return (d.getFullYear() - 1911)+' 年 '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日'; };
+const enName = c => c.en || String(c.a||'').split(/\s+(?=[一-鿿])/)[0] || '';
+
+function formData(){
+  const {items, totals} = evaluateAll();
+  const miss = (arr, k) => arr.filter(x => !x[k]).length;
+  // 1. 工廠危險物品申報表
+  const pd = items.filter(it => it.chem.pdc && num(it.chem.pdq));
+  const f1 = {id:'f1', title:'工廠危險物品申報表', law:'工廠危險物品申報辦法 附表二', file:'工廠危險物品申報表', print:true,
+    head:['編號','範圍','CAS NO.','UN NO.','中文名稱','英文名稱','分子式','數量','用途','放置方式','放置位置'],
+    rows: pd.map((it,i) => { const c = it.chem, r = it.row, u = rx(r,'use')||'3', p = rx(r,'pack')||'1', l = rx(r,'loc')||'1';
+      return {no:i+1, scope:PD_CODE[c.pdc]||7, cas:c.cas, un:c.un||'', zh:c.n, en:enName(c), fm:c.fm||'',
+        qty:fmt(c.pdu === 'L' ? it.L : it.kg, 2)+(c.pdu === 'L' ? ' 公升' : ' 公斤'), use:u+'.'+USE[u], pack:p+'.'+PACK[p], loc:l+'.'+LOC[l]}; })};
+  f1.keys = ['no','scope','cas','un','zh','en','fm','qty','use','pack','loc'];
+  const t1 = totals[1];
+  f1.status = pd.length ? pd.length+' 項危險物品；綜合管制指數 '+fmt(t1.v,2)+'，'+(t1.hit ? '應向地方主管機關申報' : '未達申報門檻（仍可產生底稿）') : '清單中沒有工廠危險物品';
+  f1.warn = [miss(f1.rows,'un') ? miss(f1.rows,'un')+' 項缺 UN 編號' : '', miss(f1.rows,'fm') ? miss(f1.rows,'fm')+' 項缺分子式' : '', org.name ? '' : '尚未填寫事業單位資料'].filter(Boolean);
+  // 2. 公共危險物品種類及數量一覽表（一個場所一張）
+  const groups = new Map();
+  pd.forEach(it => { const c = it.chem, r = it.row, site = rx(r,'site'), ptype = rx(r,'ptype')||'室內儲存', key = site+'|'+ptype;
+    if(!groups.has(key)) groups.set(key, {site, ptype, rows:[], total:0});
+    const g = groups.get(key), amt = c.pdu === 'L' ? it.L : it.kg, unit = c.pdu === 'L' ? ' 公升' : ' 公斤';
+    g.rows.push({ptype, cls:PD_FULL[c.pdc]||c.pdc, kind:(c.pdt||'')+(c.pds ? '（'+c.pds+'）' : ''), zh:c.n, a:fmt(num(c.pdq),0)+unit, b:fmt(amt,2)+unit, ratio:+(it.ratio.pd||0).toFixed(3)});
+    g.total += it.ratio.pd || 0; });
+  const f2 = {id:'f2', title:'公共危險物品種類及數量一覽表', law:'公共危險物品場所檢查用 附表十二', file:'公共危險物品種類及數量一覽表', print:true,
+    head:['場所類別','分類名稱','種類名稱','中文名稱','分級/管制量(A)','儲存、處理最大數量(B)','達管制量倍數(B/A)'], keys:['ptype','cls','kind','zh','a','b','ratio'],
+    groups:[...groups.values()], rows:[...groups.values()].flatMap(g => g.rows)};
+  f2.status = pd.length ? pd.length+' 項公共危險物品，分成 '+f2.groups.length+' 個場所（每個場所一張）；'+f2.groups.map(g => (g.site||'未命名場所')+'／'+g.ptype+' 合計 '+fmt(g.total,2)+' 倍').join('、') : '清單中沒有公共危險物品';
+  f2.warn = [f2.groups.some(g => !g.site) ? '有化學品未填場所名稱，會歸在同一張（可在表單預設值或各列「⋯」填寫）' : ''].filter(Boolean);
+  // 3. 具有健康危害之化學品分級管理清單
+  const W = num(settings.workers), S = num(settings.special), reach8 = (W != null && W >= 500) || (S != null && S >= 100);
+  const hl = items.filter(it => it.health.length || it.pelKnown || it.chem.toxno);
+  const f3 = {id:'f3', title:'作業場所具有健康危害之化學品分級管理清單', law:'危害性化學品評估及分級管理辦法', file:'化學品分級管理清單',
+    head:['編號','中文','英文','CAS','危害分類','作業場所名稱','勞工人數','使用量','是否定有容許暴露標準？','是否應實施作業環境監測？','風險等級','評估方法'],
+    keys:['no','zh','en','cas','haz','site','workers','qty','pel','mon','risk','method'],
+    rows: hl.map((it,i) => { const c = it.chem, r = it.row;
+      return {no:i+1, zh:c.n, en:enName(c), cas:c.cas, haz:it.health.length ? ghsText(it.health) : '', site:rx(r,'site'), workers:rx(r,'workers'), qty:fmt(it.qty,2)+' '+it.unit,
+        pel:it.pelKnown ? '是' : '否', mon:c.mon ? '是' : '否', risk:'',
+        method: it.pelKnown ? (reach8 ? '定量暴露評估（採樣分析或定量推估模式）' : '化學品分級管理（CCB），有監測結果者併同參考') : '化學品分級管理（CCB）'}; })};
+  f3.status = hl.length ? hl.length+' 項具健康危害之化學品；其中 '+f3.rows.filter(x => x.pel === '是').length+' 項定有容許暴露標準、'+f3.rows.filter(x => x.mon === '是').length+' 項應實施作業環境監測' : '清單中沒有具健康危害之化學品';
+  f3.warn = [miss(f3.rows,'haz') ? miss(f3.rows,'haz')+' 項未建危害分類（請依 SDS 填寫）' : '', miss(f3.rows,'site') ? miss(f3.rows,'site')+' 項未填作業場所名稱' : '', miss(f3.rows,'workers') ? miss(f3.rows,'workers')+' 項未填勞工人數' : '',
+    hl.length ? '「風險等級」為評估結果，請評估後自行填寫；「使用量」帶入的是最大存量' : ''].filter(Boolean);
+  // 4. 優先管理化學品廠內盤查表
+  const ST = {l:'液體', s:'固體', g:'氣體'};
+  const f4 = {id:'f4', title:'優先管理化學品廠內盤查表', law:'優先管理化學品之指定及運作管理辦法（對照附表五）', file:'優先管理化學品廠內盤查表',
+    head:['運作場所','化學品名稱','CAS No.','危害成分中文名稱','危害成分 CAS No.','濃度／成分百分比','物理狀態','運作用途說明','運作行為','最大運作總量（公噸）','年運作總量（公噸）','暴露工作者人數','是否為優先管理化學品','屬第幾款','是否達備查門檻','備查情形'],
+    keys:['site','zh','cas','czh','ccas','conc','state','purpose','act','maxT','annT','workers','isPm','clause','reach','status'],
+    rows: items.map(it => { const c = it.chem, r = it.row, mix = c.mix === 'Y', listed = c.p1 === 'Y' || !!c.pm || (it.pmClause && it.pmClause !== '待確認');
+      return {site:rx(r,'site'), zh:c.n, cas:c.cas, czh:mix ? '' : c.n.replace(/[（(][^）)]*%[^）)]*[）)]/, ''), ccas:mix ? '' : c.cas, conc:num(c.w) != null ? c.w+'%' : (c.src === LIST_SRC ? '' : '100%'),
+        state:ST[c.st]||'', purpose:r.purpose||'', act:(rx(r,'use')||'3') === '1' ? '製造' : '處置或使用', maxT:+(it.kg/1000).toFixed(4), annT:it.annualEst ? '' : +(it.annualKg/1000).toFixed(4), workers:rx(r,'workers'),
+        isPm:listed ? '是' : it.pmUnknown ? '待確認' : '否', clause:listed ? it.pmClause : it.pmUnknown ? '' : '非優先管理化學品',
+        reach:it.pmLevel === 'act' ? '是' : it.pmLevel === 'apply' ? '待確認' : '否', status:''}; })};
+  const nPm = f4.rows.filter(x => x.isPm === '是').length, nReach = f4.rows.filter(x => x.reach === '是').length, nUnk = f4.rows.filter(x => x.isPm === '待確認' || x.reach === '待確認').length;
+  f4.status = items.length ? items.length+' 項化學品；'+nPm+' 項在指定名單內，'+nReach+' 項達備查門檻' : '清單中沒有化學品';
+  f4.warn = [nUnk ? nUnk+' 項待確認（混合物或缺危害分類，請依 SDS 成分比對）' : '', f4.rows.filter(x => x.isPm === '是' && x.annT === '').length ? '有優先管理化學品未填年運作量，門檻判定以最大存量估算' : '',
+    miss(f4.rows,'site') && items.length ? miss(f4.rows,'site')+' 項未填運作場所' : ''].filter(Boolean);
+  return {f1, f2, f3, f4, list:[f1, f2, f3, f4], n:items.length};
+}
+
+/* ----- Excel（ExcelJS，含框線與版面） ----- */
+let excelJsLoading = null;
+function loadExcelJS(){
+  if(window.ExcelJS) return Promise.resolve();
+  if(!excelJsLoading) excelJsLoading = new Promise((ok, fail) => {
+    const s = document.createElement('script'); s.src = 'vendor/exceljs.min.js';
+    s.onload = ok; s.onerror = () => { excelJsLoading = null; fail(new Error('表單元件載入失敗，請確認網路後再試')); };
+    document.head.appendChild(s);
+  });
+  return excelJsLoading;
+}
+function xl(ws, font){
+  const B = {top:{style:'thin'}, left:{style:'thin'}, bottom:{style:'thin'}, right:{style:'thin'}};
+  const style = (c, v, o = {}) => { c.value = v === '' || v == null ? null : v; c.font = {name:font, size:o.size||11, bold:!!o.bold};
+    c.alignment = {vertical:o.v||'middle', horizontal:o.h||'left', wrapText:true}; if(o.border !== false) c.border = B;
+    if(o.fill) c.fill = {type:'pattern', pattern:'solid', fgColor:{argb:o.fill}}; return c; };
+  return {
+    p: (r, c, v, o) => style(ws.getCell(r, c), v, o),
+    m: (r1, c1, r2, c2, v, o) => { ws.mergeCells(r1, c1, r2, c2); return style(ws.getCell(r1, c1), v, o); },
+    h: (r, pt) => { ws.getRow(r).height = pt; }
+  };
+}
+const PAGE = (orientation, fitH) => ({paperSize:9, orientation, fitToPage:true, fitToWidth:1, fitToHeight:fitH ? 1 : 0, margins:{left:0.5, right:0.5, top:0.6, bottom:0.6, header:0.3, footer:0.3}});
+const sheetName = (wb, name) => { let n = String(name).replace(/[\\\/\?\*\[\]:]/g, ' ').slice(0, 28) || '工作表', i = 2, out = n; while(wb.getWorksheet(out)) out = n.slice(0, 25)+'_'+(i++); return out; };
+
+function xlF1(wb, f){
+  const K = '標楷體';
+  let ws = wb.addWorksheet(sheetName(wb, '工廠申報表'), {pageSetup:PAGE('portrait', true)}), X = xl(ws, K);
+  ws.columns = [18, 14, 14, 18, 14, 14].map(width => ({width}));
+  X.m(1,1,1,6,'附表二：工廠危險物品申報表',{border:false, size:13});
+  X.m(2,1,2,3,'一、申報單位基本資料',{bold:true}); X.m(2,4,2,6,'申報日期：'+rocDate(),{bold:true, h:'right'});
+  const pair = (r, l1, v1, l2, v2) => { X.p(r,1,l1); if(l2 == null) X.m(r,2,r,6,v1); else { X.m(r,2,r,3,v1); X.p(r,4,l2); X.m(r,5,r,6,v2); } X.h(r, 34); };
+  pair(3,'事業單位名稱',org.name); pair(4,'統一編號',org.taxId,'工廠登記編號',org.factoryNo); pair(5,'事業單位地址',org.address);
+  pair(6,'負責人姓名',org.owner,'單位主管職稱姓名',org.manager); pair(7,'電子郵件地址',org.email,'聯絡電話',org.tel);
+  pair(8,'聯絡電話',org.tel2,'傳真號碼',org.fax); pair(9,'主要產品',org.product,'產業類別',org.industry); pair(10,'主要使用原料',org.materials);
+  X.m(11,1,11,6,'二、申報人簽章',{bold:true}); X.m(12,1,12,6,'以下申報人承諾確實填寫所附之危險物品申報表。'); X.h(11,26); X.h(12,30);
+  X.m(13,1,13,2,'事業單位印章',{h:'center'}); X.m(13,3,13,4,'負責人簽（名）章',{h:'center'}); X.m(13,5,13,6,'單位主管簽（名）章',{h:'center'});
+  X.m(14,1,14,2,''); X.m(14,3,14,4,''); X.m(14,5,14,6,''); X.h(14,130);
+  ws = wb.addWorksheet(sheetName(wb, '危險物品明細'), {pageSetup:PAGE('landscape')}); X = xl(ws, K);
+  ws.columns = [7, 7, 13, 10, 18, 24, 12, 16, 9, 11, 13].map(width => ({width}));
+  X.m(1,1,1,11,'附表二：工廠危險物品申報表（續）',{border:false, size:13});
+  X.m(2,1,2,11,'三、危險物品明細資料及配置圖（如附圖一）',{bold:true});
+  f.head.forEach((h,i) => X.p(3,i+1,h,{h:'center'}));
+  const n = Math.max(f.rows.length, 7); let r = 4;
+  for(let i = 0; i < n; i++, r++){ const d = f.rows[i]; f.keys.forEach((k,j) => X.p(r, j+1, d ? d[k] : '', {h: j < 4 || j > 7 ? 'center' : 'left'})); X.h(r, 24); }
+  X.m(r,1,r,11,'四、工廠機械設備配置圖（如附圖二）',{bold:true}); r += 2;
+  ['說明：(一)編號代碼：為連結至附圖一工廠危險物品配置圖相關放置位置之編號代碼（可自行依不同物質種類排序）',
+   '(二)範圍代碼：1.氧化性固體 2.易燃固體 3.發火性液體、發火性固體及禁水性物質 4.易燃液體 5.自反應物質及有機過氧化物 6.氧化性液體 7.其他經中央主管機關公告者。',
+   '(三)數量：依附表一規定，工廠於製造、加工或使用危險物品之數量達受管制之最低數量，即須就數量加以確認後填入本欄位並註明單位（公斤或公升）。',
+   '(四)用途代碼：1.製造 2.加工 3.使用。', '(五)放置方式代碼：1.桶裝 2.袋裝 3.儲槽 4.管線 5.其他，請文字說明。',
+   '(六)放置位置代碼：1.原料倉庫 2.製程區 3.物料暫存區 4.成品倉庫 5.其他，請文字說明。', '(七)同一危險物品存放於不同位置時，應將危險物品明細資料分別查填於申報表內。']
+    .forEach(t => { X.m(r,1,r,11,t,{border:false, size:10}); X.h(r, t.length > 60 ? 30 : 17); r++; });
+}
+function xlF2(wb, f){
+  const K = '標楷體', groups = f.groups.length ? f.groups : [{site:'', ptype:'', rows:[], total:0}];
+  groups.forEach(g => {
+    const ws = wb.addWorksheet(sheetName(wb, groups.length > 1 ? '公危_'+(g.site||g.ptype) : '公危一覽表'), {pageSetup:PAGE('portrait')}), X = xl(ws, K);
+    ws.columns = [12, 22, 18, 18, 16, 16, 14].map(width => ({width}));
+    X.m(1,1,1,7,'附表十二'+(g.site ? '　場所：'+g.site : ''),{border:false});
+    X.m(2,1,2,7,'公共危險物品種類及數量一覽表',{border:false, bold:true, h:'center', size:13});
+    f.head.forEach((h,i) => X.p(3,i+1,h,{h:'center'})); X.h(3, 34);
+    const n = Math.max(g.rows.length, 35); let r = 4;
+    for(let i = 0; i < n; i++, r++){ const d = g.rows[i];
+      f.keys.forEach((k,j) => X.p(r, j+1, d ? d[k] : (j === 1 ? '第　類' : ''), {h: j === 0 || j > 3 ? 'center' : 'left'})); }
+    X.p(r,1,'填表說明',{bold:true, h:'center'});
+    X.m(r,2,r,5,'一、「場所類別」請填「製造」、「室內儲存」、「室外儲存」、「室內儲槽」、「室外儲槽」、「地下儲槽」、「第一種販賣」、「第二種販賣」或「一般處理」。\n二、「分類名稱」填寫範例：「第一類氧化性固體」。',{size:10});
+    X.p(r,6,'合計倍數',{bold:true, h:'center', fill:'FFE6E6E6'}); X.p(r,7,g.rows.length ? +g.total.toFixed(3) : '',{h:'center', fill:'FFE6E6E6'}); X.h(r, 62); r++;
+    X.m(r,1,r+1,1,'簽章',{bold:true, h:'center'});
+    X.m(r,2,r,3,'管理權人或現場有關人員',{bold:true, h:'center'}); X.m(r,4,r,5,'檢查及會同人員',{bold:true, h:'center'}); X.m(r,6,r,7,'審核人員',{bold:true, h:'center'});
+    X.m(r+1,2,r+1,3,''); X.m(r+1,4,r+1,5,''); X.m(r+1,6,r+1,7,''); X.h(r+1, 60);
+  });
+}
+function xlF3(wb, f){
+  const ws = wb.addWorksheet(sheetName(wb, '分級管理清單'), {pageSetup:PAGE('landscape')}), X = xl(ws, '微軟正黑體'), G = 'FFE6E6E6';
+  ws.columns = [6, 16, 22, 12, 30, 16, 9, 12, 12, 12, 10, 28].map(width => ({width}));
+  X.m(1,1,1,12,'作業場所具有健康危害之化學品分級管理清單',{border:false, bold:true, h:'center', size:14}); X.h(1, 28);
+  X.m(2,1,2,12,'事業單位：'+(org.name||'')+'　　製表日期：'+rocDate(),{border:false});
+  X.m(3,1,3,5,'化學品名稱',{bold:true, h:'center', fill:G}); X.m(3,6,3,8,'暴露情形',{bold:true, h:'center', fill:G});
+  [9,10,11,12].forEach(c => X.m(3,c,4,c,f.head[c-1],{bold:true, h:'center', fill:G}));
+  for(let c = 1; c <= 8; c++) X.p(4,c,f.head[c-1],{bold:true, h:'center', fill:G});
+  X.h(4, 34);
+  const n = Math.max(f.rows.length, 26);
+  for(let i = 0; i < n; i++){ const d = f.rows[i]; f.keys.forEach((k,j) => X.p(5+i, j+1, d ? (k === 'workers' && d[k] !== '' ? +d[k] : d[k]) : (j === 0 ? i+1 : ''), {h: [0,3,6,7,8,9,10].includes(j) ? 'center' : 'left'})); }
+  ws.views = [{state:'frozen', ySplit:4}];
+}
+function xlF4(wb, f){
+  const ws = wb.addWorksheet(sheetName(wb, '優先管理盤查表'), {pageSetup:PAGE('landscape')}), X = xl(ws, '微軟正黑體');
+  ws.columns = [14, 18, 12, 18, 12, 10, 9, 18, 12, 12, 12, 10, 12, 14, 12, 16].map(width => ({width}));
+  f.head.forEach((h,i) => X.p(1,i+1,h,{bold:true, h:'center', fill:'FFE6E6E6'})); X.h(1, 46);
+  const n = Math.max(f.rows.length, 30);
+  for(let i = 0; i < n; i++){ const d = f.rows[i], r = 2+i;
+    f.keys.forEach((k,j) => X.p(r, j+1, d ? (k === 'workers' && d[k] !== '' ? +d[k] : d[k]) : '', {h: j >= 5 && j !== 7 ? 'center' : 'left'}));
+    const dv = (col, list) => { ws.getCell(r, col).dataValidation = {type:'list', allowBlank:true, formulae:['"'+list+'"']}; };
+    dv(7,'固體,液體,氣體,其他'); dv(9,'製造,輸入,供應,處置或使用'); dv(13,'是,否,待確認'); dv(14,'第1款,第2款,第3款,非優先管理化學品'); dv(15,'是,否,待確認'); }
+  X.m(n+2,1,n+2,16,'填寫說明：對照辦法附表五欄位。「是否為優先管理化學品」與「屬第幾款」係以 CAS No. 比對勞動部 111 年公告指定名單；混合物請以 SDS 第三項危害成分的 CAS No. 逐一比對後填寫；多場所請分開填寫。達備查門檻者，於化學品報備與許可平台（PRoCHEM）線上登錄備查。',{border:false, size:10}); X.h(n+2, 34);
+  ws.views = [{state:'frozen', ySplit:1}];
+}
+const XL_BUILD = {f1:xlF1, f2:xlF2, f3:xlF3, f4:xlF4};
+async function downloadForms(ids){
+  try{
+    await loadExcelJS();
+    const d = formData(), wb = new ExcelJS.Workbook(); wb.creator = '化學品法規速查表'; wb.created = new Date();
+    ids.forEach(id => XL_BUILD[id](wb, d[id]));
+    const buf = await wb.xlsx.writeBuffer();
+    await saveFile(buf, (ids.length > 1 ? '化學品法規表單' : d[ids[0]].file)+'_'+settings.date+'.xlsx');
+  }catch(err){ toast('產生表單失敗：'+(err && err.message || '未知錯誤')); }
+}
+
+/* ----- 列印（僅獨立網站可用） ----- */
+let canPrint = false; try{ canPrint = window.top === window; }catch(e){}
+function printForm(id){
+  const d = formData(), f = d[id], td = (v, a) => '<td'+(a ? ' style="text-align:center"' : '')+'>'+esc(v ?? '')+'</td>';
+  let html = '';
+  if(id === 'f1'){
+    const row = (l1, v1, l2, v2) => '<tr class="tall"><td style="width:18%">'+l1+'</td>'+(l2 == null ? '<td colspan="3">'+esc(v1||'')+'</td>' : '<td style="width:32%">'+esc(v1||'')+'</td><td style="width:18%">'+l2+'</td><td>'+esc(v2||'')+'</td>')+'</tr>';
+    html += '<div class="pp"><h2>附表二：工廠危險物品申報表</h2><table><tr><td colspan="2"><b>一、申報單位基本資料</b></td><td colspan="2" style="text-align:right"><b>申報日期：'+rocDate()+'</b></td></tr>'+
+      row('事業單位名稱',org.name)+row('統一編號',org.taxId,'工廠登記編號',org.factoryNo)+row('事業單位地址',org.address)+row('負責人姓名',org.owner,'單位主管職稱姓名',org.manager)+
+      row('電子郵件地址',org.email,'聯絡電話',org.tel)+row('聯絡電話',org.tel2,'傳真號碼',org.fax)+row('主要產品',org.product,'產業類別',org.industry)+row('主要使用原料',org.materials)+
+      '<tr><td colspan="4"><b>二、申報人簽章</b><br><br>以下申報人承諾確實填寫所附之危險物品申報表。</td></tr></table>'+
+      '<table style="margin-top:-1px"><tr><td style="text-align:center;width:33%">事業單位印章</td><td style="text-align:center;width:34%">負責人簽（名）章</td><td style="text-align:center">單位主管簽（名）章</td></tr><tr><td style="height:150px"></td><td></td><td></td></tr></table></div>';
+    const n = Math.max(f.rows.length, 7);
+    html += '<div class="pp land"><h2>附表二：工廠危險物品申報表（續）</h2><table><tr><td colspan="11"><b>三、危險物品明細資料及配置圖（如附圖一）</b></td></tr><tr>'+f.head.map(h => '<td style="text-align:center">'+h+'</td>').join('')+'</tr>'+
+      Array.from({length:n}, (_, i) => '<tr class="tall">'+f.keys.map((k,j) => td(f.rows[i] ? f.rows[i][k] : '', j < 4 || j > 7)).join('')+'</tr>').join('')+
+      '<tr><td colspan="11"><b>四、工廠機械設備配置圖（如附圖二）</b></td></tr></table>'+
+      '<div class="notes">說明：(一)編號代碼：為連結至附圖一工廠危險物品配置圖相關放置位置之編號代碼（可自行依不同物質種類排序）<br>(二)範圍代碼：1.氧化性固體 2.易燃固體 3.發火性液體、發火性固體及禁水性物質 4.易燃液體 5.自反應物質及有機過氧化物 6.氧化性液體 7.其他經中央主管機關公告者。<br>'+
+      '(三)數量：依附表一規定，工廠於製造、加工或使用危險物品之數量達受管制之最低數量，即須就數量加以確認後填入本欄位並註明單位（公斤或公升）。<br>(四)用途代碼：1.製造 2.加工 3.使用。<br>(五)放置方式代碼：1.桶裝 2.袋裝 3.儲槽 4.管線 5.其他，請文字說明。<br>'+
+      '(六)放置位置代碼：1.原料倉庫 2.製程區 3.物料暫存區 4.成品倉庫 5.其他，請文字說明。<br>(七)同一危險物品存放於不同位置時，應將危險物品明細資料分別查填於申報表內。</div></div>';
+  } else {
+    (f.groups.length ? f.groups : [{site:'', rows:[], total:0}]).forEach(g => {
+      const n = Math.max(g.rows.length, 30);
+      html += '<div class="pp"><div>附表十二'+(g.site ? '　場所：'+esc(g.site) : '')+'</div><h2 style="text-align:center"><b>公共危險物品種類及數量一覽表</b></h2><table style="font-size:10pt"><tr>'+f.head.map(h => '<td style="text-align:center">'+h+'</td>').join('')+'</tr>'+
+        Array.from({length:n}, (_, i) => '<tr>'+f.keys.map((k,j) => td(g.rows[i] ? g.rows[i][k] : (j === 1 ? '第　類' : ''), j === 0 || j > 3)).join('')+'</tr>').join('')+
+        '<tr><td style="text-align:center"><b>填表說明</b></td><td colspan="4" style="font-size:9pt">一、「場所類別」請填「製造」、「室內儲存」、「室外儲存」、「室內儲槽」、「室外儲槽」、「地下儲槽」、「第一種販賣」、「第二種販賣」或「一般處理」。<br>二、「分類名稱」填寫範例：「第一類氧化性固體」。</td>'+
+        '<td style="text-align:center"><b>合計倍數</b></td><td style="text-align:center">'+(g.rows.length ? fmt(g.total,3) : '')+'</td></tr>'+
+        '<tr><td rowspan="2" style="text-align:center"><b>簽章</b></td><td colspan="2" style="text-align:center"><b>管理權人或現場有關人員</b></td><td colspan="2" style="text-align:center"><b>檢查及會同人員</b></td><td colspan="2" style="text-align:center"><b>審核人員</b></td></tr>'+
+        '<tr><td colspan="2" style="height:70px"></td><td colspan="2"></td><td colspan="2"></td></tr></table></div>';
+    });
+  }
+  $('#printArea').innerHTML = html;
+  document.body.classList.add('printing');
+  const done = () => { document.body.classList.remove('printing'); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  window.print();
+}
+
+/* ----- 表單分頁 ----- */
+function renderOrgForms(){
+  $('#orgForm').innerHTML = ORG_FIELDS.map(([k,l,wide]) => '<label'+(wide ? ' class="wide"' : '')+'>'+l+'<input id="org-'+k+'" data-org="'+k+'" value="'+esc(org[k]||'')+'"></label>').join('');
+  $('#defForm').innerHTML =
+    '<label class="wide">場所名稱<input id="org-dSite" data-org="dSite" value="'+esc(org.dSite||'')+'" placeholder="例：A 棟化學品倉庫"></label>'+
+    '<label>場所類別（公危）<select id="org-dPtype" data-org="dPtype">'+opts(PTYPES, org.dPtype)+'</select></label>'+
+    '<label>勞工人數<input type="number" min="0" id="org-dWorkers" data-org="dWorkers" value="'+esc(org.dWorkers||'')+'" inputmode="numeric"></label>'+
+    '<label>用途<select id="org-dUse" data-org="dUse">'+opts(USE, org.dUse)+'</select></label>'+
+    '<label>放置方式<select id="org-dPack" data-org="dPack">'+opts(PACK, org.dPack)+'</select></label>'+
+    '<label>放置位置<select id="org-dLoc" data-org="dLoc">'+opts(LOC, org.dLoc)+'</select></label>';
+}
+let formsTimer;
+$('#tab-forms').addEventListener('input', e => {
+  const k = e.target.dataset.org; if(!k) return;
+  org[k] = e.target.value; store.set('crq.org', org);
+  clearTimeout(formsTimer); formsTimer = setTimeout(renderFormCards, 200);
+});
+const openPreviews = new Set();
+function renderFormCards(){
+  const d = formData();
+  $('#formsInfo').textContent = d.n ? '依目前清單的 '+d.n+' 項化學品產生' : '請先在「判定」分頁輸入化學品';
+  $('#btnAllForms').disabled = !d.n;
+  $('#formCards').innerHTML = d.list.map(f => {
+    const has = f.rows.length > 0;
+    return '<article class="fcard"><h3>'+esc(f.title)+'</h3><div class="law-of">'+esc(f.law)+'</div><div class="stat-line">'+esc(f.status)+'</div>'+
+      f.warn.map(w => '<div class="warn">⚠ '+esc(w)+'</div>').join('')+
+      '<div class="actions"><button class="primary" data-dl="'+f.id+'"'+(has ? '' : ' disabled')+'>下載 Excel</button>'+
+      (f.print && canPrint ? '<button data-print="'+f.id+'"'+(has ? '' : ' disabled')+'>列印／存成 PDF</button>' : '')+'</div>'+
+      (has ? '<details data-pv="'+f.id+'"'+(openPreviews.has(f.id) ? ' open' : '')+'><summary>預覽填入內容（'+f.rows.length+' 列）</summary><div class="tablewrap"><table><thead><tr>'+f.head.map(h => '<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+
+        f.rows.slice(0, 60).map(r => '<tr>'+f.keys.map(k => '<td>'+esc(r[k] ?? '')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+(f.rows.length > 60 ? '<p class="hint">預覽只顯示前 60 列，下載的檔案包含全部。</p>' : '')+'</details>' : '')+
+    '</article>';
+  }).join('');
+}
+$('#formCards').addEventListener('click', e => {
+  const dl = e.target.closest('[data-dl]'); if(dl){ downloadForms([dl.dataset.dl]); return; }
+  const pr = e.target.closest('[data-print]'); if(pr) printForm(pr.dataset.print);
+});
+$('#formCards').addEventListener('toggle', e => { const d = e.target; if(d.dataset && d.dataset.pv) d.open ? openPreviews.add(d.dataset.pv) : openPreviews.delete(d.dataset.pv); }, true);
+$('#btnAllForms').onclick = () => downloadForms(['f1','f2','f3','f4']);
+
 /* ---------- reference tab ---------- */
 function renderRef(){
   const t = (head, body) => '<div class="tablewrap"><table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+body.map(r=>'<tr>'+r.map((x,i)=>'<td'+(typeof x==='number'?' class="num"':'')+'>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
@@ -1379,7 +1762,7 @@ function renderRef(){
     '<h3>法規來源</h3><div class="tablewrap"><table><thead><tr><th>法規</th><th>修正日期</th></tr></thead><tbody>'+
     SOURCES.map(([k,p,dt]) => '<tr><td>'+(p?'<a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode='+p+'" target="_blank" rel="noopener">'+esc(LAWS[k])+'</a>':esc(LAWS[k]))+'</td><td class="mono">'+(dt||'—')+'</td></tr>').join('')+
     '<tr><td><a href="https://www.cha.gov.tw/cp-93-314-03487-1.html" target="_blank" rel="noopener">列管毒性化學物質及其運作管理事項</a></td><td class="mono">115.04.27</td></tr></tbody></table></div>'+
-    '<p class="hint">本工具依法規條文與附表整理，供初步判定使用。化學品分類與濃度請以SDS為準，實際義務以主管機關解釋為準。優先管理化學品第2條第2、3款以勞動部指定公告者為限。關注化學物質已依列管關注化學物質及其運作管理事項附表一至三收錄 19 項。</p>';
+    '<p class="hint">本工具依法規條文與附表整理，供初步判定使用。化學品分類與濃度請以SDS為準，實際義務以主管機關解釋為準。優先管理化學品以 CAS 比對勞動部 111 年 2 月 14 日公告之指定名單（第 2 款 889 種、第 3 款 163 種）及附表一列舉物；混合物含名單內成分達 1% 以上者亦屬之，請依 SDS 成分判定。關注化學物質已依列管關注化學物質及其運作管理事項附表一至三收錄 19 項。</p>';
 }
 
 /* ---------- 安裝成 App（只在獨立網站有效，嵌入 Claude 網頁時不顯示） ---------- */
@@ -1402,14 +1785,16 @@ function renderRef(){
 /* ---------- tabs & boot ---------- */
 document.querySelectorAll('nav.tabs button').forEach(b => b.addEventListener('click', () => {
   document.querySelectorAll('nav.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
-  ['check','db','ref'].forEach(t => $('#tab-'+t).hidden = t !== b.dataset.tab);
+  ['check','forms','db','ref'].forEach(t => $('#tab-'+t).hidden = t !== b.dataset.tab);
+  if(b.dataset.tab === 'forms') renderFormCards();
+  if(b.dataset.tab === 'check') renderRows();
 }));
 let toastTimer;
 function toast(msg){ const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 2800); }
 
 CHEMS = allChems();
 rows.forEach(r => { if(r.text && !CHEMS[r.id]){ const m = resolveChem(r.text); r.id = m ? m.id : ''; } });
-fillDatalist(); renderRows(); renderResults(); renderDb(); renderRef();
+fillDatalist(); renderRows(); renderResults(); renderDb(); renderRef(); renderOrgForms();
 </script>
 <script>
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
