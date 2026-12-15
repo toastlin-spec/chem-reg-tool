@@ -4,6 +4,17 @@
 
 **線上使用**：https://toastlin-spec.github.io/chem-reg-tool/ ，不需要安裝任何程式。
 
+## 使用密碼
+開啟工具時需先輸入密碼。同一個分頁（或 App 這一次開啟期間）只要輸入一次，重新整理不需再輸入；關閉分頁或 App 後再開啟，需重新輸入。
+
+密碼不會以明文出現在程式碼中，`index.html` 只存「`chem-reg-tool:` + 密碼」的 SHA-256 雜湊值（`CHEM_GATE_HASH`）。更換密碼時，用下列指令算出新的雜湊值，再取代 `index.html` 裡的 `CHEM_GATE_HASH`：
+
+```bash
+printf '%s' 'chem-reg-tool:新密碼' | sha256sum
+```
+
+注意：這是網頁端的簡易門禁，可擋住一般使用者；網站本身仍是公開的靜態網頁，具備技術的人仍可直接讀取原始碼與 `chem-data.js`，請勿用來保護機密資料。
+
 ## 安裝成 App（PWA）
 - **電腦 Chrome／Edge**：按網頁右上角的「安裝 App」，或網址列右側的安裝圖示
 - **Android Chrome**：按「安裝 App」，或選單 →「安裝應用程式」／「加到主畫面」
