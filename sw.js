@@ -3,7 +3,7 @@
  * 圖示、Excel 元件、字型：先用快取
  * 版本號由 build-github.sh 自動更新
  */
-const VERSION = '20261229-dfa054f3';
+const VERSION = '20261231-ccdb08aa';
 const CACHE = 'chem-reg-' + VERSION;
 const CORE = ['./', './index.html', './chem-data.js', './manifest.webmanifest', './vendor/xlsx.full.min.js', './vendor/exceljs.min.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
